@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoDescarte Carangola</title>
+    <style>
+        /* CSS unificado e modernizado */
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f9f4;
+            color: #333;
+        }
+        header {
+            background-color: #2e7d32;
+            color: white;
+            text-align: center;
+            padding: 2rem;
+        }
+        main {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 1.5rem;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        section {
+            margin-bottom: 3rem;
+        }
+        h2 {
+            color: #2e7d32;
+            border-bottom: 2px solid #e8f5e9;
+            padding-bottom: 0.5rem;
+        }
+        .container-triagem {
+            text-align: center;
+            padding: 1.5rem;
+            border: 2px dashed #2e7d32;
+            border-radius: 6px;
+            margin-top: 1rem;
+            background-color: #fafdfa;
+        }
+        .btn-opcao {
+            background-color: #2e7d32;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 10px;
+            font-size: 1rem;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: background 0.3s;
+        }
+        .btn-opcao:hover {
+            background-color: #1b5e20;
+        }
+        .btn-voltar {
+            background-color: #757575;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            cursor: pointer;
+            border-radius: 4px;
+            margin-top: 1.5rem;
+        }
+        .resultado-box {
+            background-color: #e8f5e9;
+            border-left: 5px solid #2e7d32;
+            padding: 1rem;
+            margin-top: 1rem;
+            text-align: left;
+        }
+        /* Estilos da nova seção de FAQ */
+        .busca-container {
+            margin-bottom: 1.5rem;
+        }
+        .campo-busca {
+            width: 100%;
+            padding: 12px;
+            font-size: 1rem;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+        .faq-item {
+            background: #fafafa;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            padding: 15px;
+        }
+        .faq-pergunta {
+            font-weight: bold;
+            color: #1b5e20;
+            margin: 0 0 8px 0;
+        }
+        .faq-resposta {
+            margin: 0;
+            color: #555;
+        }
+        .faq-vazio {
+            display: none;
+            color: #888;
+            font-style: italic;
+            text-align: center;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>EcoDescarte Carangola</h1>
+        <p>Descubra como e onde descartar resíduos especiais de forma correta</p>
+    </header>
+
+    <main>
+        <!-- SEÇÃO 1: TRIAGEM (AEC Passo a Passo) -->
+        <section>
+            <h2>1. Guia de Triagem Interativa</h2>
+            <p>Clique nas opções abaixo para identificar o seu resíduo e receber as instruções de descarte no município:</p>
+            <div id="fluxo-triagem" class="container-triagem"></div>
+        </section>
+
+        <!-- SEÇÃO 2: FAQ DINÂMICO (Busca por Input) -->
+        <section>
+            <h2>2. Consulta Rápida (FAQ)</h2>
+            <p>Digite o que você procura para filtrar as dúvidas frequentes de descarte imediatamente:</p>
+            
+            <div class="busca-container">
+                <input type="text" id="inputBusca" class="campo-busca" placeholder="Buscar por ex: 'óleo', 'pilha', 'remédio', 'eletrônico'...">
+            </div>
+
+            <div id="listaFaq"></div>
+            <p id="msgVazio" class="faq-vazio">Nenhum resultado encontrado para este termo. Tente outra palavra-chave.</p>
+        </section>
+    </main>
+
+    <script>
+        /* ============================================================
+           LÓGICA DA TRIAGEM INTERATIVA
+           ============================================================ */
+        const dadosTriagem = {
+            inicio: {
+                pergunta: "Qual tipo de resíduo você deseja descartar?",
+                opcoes: [
+                    { texto: "Óleo de Cozinha", proximo: "oleo" },
+                    { texto: "Medicamentos Vencidos", proximo: "remedios" },
+                    { texto: "Pilhas e Baterias", proximo: "pilhas" }
+                ]
+            },
+            oleo: {
+                pergunta: "Como está armazenado o seu óleo de cozinha usado?",
+                opcoes: [
+                    { texto: "Está solto / Na panela", proximo: "oleo_Incorreto" },
+                    { texto: "Armazenado em Garrafa PET", proximo: "oleo_Correto" }
+                ]
+            },
+            oleo_Incorreto: {
+                resultado: "<strong>Ação necessária:</strong> Nunca jogue o óleo na pia ou no lixo comum. Espere esfriar, utilize um funil e armazene-o em uma garrafa PET limpa e bem tampada. Depois, siga para o ecoponto.",
+                permiteVoltar: true
+            },
+            oleo_Correto: {
+                resultado: "<strong>Onde descartar em Carangola:</strong> Perfeito! Com o óleo na garrafa PET, você pode entregá-lo em pontos de coleta parceiros ou cooperativas locais que realizam a fabricação de sabão artesanal e biodiesel.",
+                permiteVoltar: true
+            },
+            remedios: {
+                pergunta: "Qual é o estado do medicamento vencido?",
+                opcoes: [
+                    { texto: "Comprimidos / Pomadas", proximo: "remedios_destino" },
+                    { texto: "Líquidos / Xaropes", proximo: "remedios_destino" }
+                ]
+            },
+            remedios_destino: {
+                resultado: "<strong>Onde descartar em Carangola:</strong> Nunca jogue remédios no lixo comum ou no vaso sanitário. Leve-os com a embalagem original até uma farmácia parceira que possua coletor de logística reversa ou ao Posto de Saúde mais próximo.",
+                permiteVoltar: true
+            },
+            pilhas: {
+                resultado: "<strong>Onde descartar em Carangola:</strong> Pilhas e baterias liberam metais pesados perigosos no solo. Armazene-as em uma caixa plástica em local seco. Entregue-as em supermercados locais ou lojas de eletrônicos que possuem coletores específicos.",
+                permiteVoltar: true
+            }
+        };
+
+        let estadoAtual = "inicio";
+        let historicoEstados = [];
+        const containerTriagem = document.getElementById("fluxo-triagem");
+
+        function renderizarTriagem() {
+            const dados = dadosTriagem[estadoAtual];
+            containerTriagem.innerHTML = "";
+
+            if (dados.pergunta) {
+                const p = document.createElement("p");
+                p.style.fontWeight = "bold";
+                p.textContent = dados.pergunta;
+                containerTriagem.appendChild(p);
+
+                dados.opcoes.forEach(opcao => {
+                    const btn = document.createElement("button");
+                    btn.className = "btn-opcao";
+                    btn.textContent = opcao.texto;
+                    btn.onclick = () => irParaEstado(opcao.proximo);
+                    containerTriagem.appendChild(btn);
+                });
+            } else if (dados.resultado) {
+                const divResultado = document.createElement("div");
+                divResultado.className = "resultado-box";
+                divResultado.innerHTML = dados.resultado;
+                containerTriagem.appendChild(divResultado);
+            }
+
+            if (historicoEstados.length > 0) {
+                const btnVoltar = document.createElement("button");
+                btnVoltar.className = "btn-voltar";
+                btnVoltar.textContent = "← Voltar ao início";
+                btnVoltar.onclick = resetarTriagem;
+                containerTriagem.appendChild(document.createElement("br"));
+                containerTriagem.appendChild(btnVoltar);
+            }
+        }
+
+        function irParaEstado(proximoEstado) {
+            historicoEstados.push(estadoAtual);
+            estadoAtual = proximoEstado;
+            renderizarTriagem();
+        }
+
+        function resetarTriagem() {
+            estadoAtual = "inicio";
+            historicoEstados = [];
+            renderizarTriagem();
+        }
+
+        /* ============================================================
+           LÓGICA DO FAQ DINÂMICO (Mecanismo de Busca)
+           ============================================================ */
+        const bancoFAQ = [
+            { q: "Posso jogar óleo de cozinha na pia?", a: "Não! Um único litro de óleo pode contaminar milhares de litros de água e entupir a rede de esgoto local. Guarde em garrafas PET." },
+            { q: "O que fazer com restos de tinta e solvente?", a: "Tintas e solventes são resíduos químicos perigosos. Deixe secar completamente antes de descartar a lata ou procure campanhas de recolhimento específicas na cidade." },
+            { q: "Onde ficam as caixas de descarte de remédio?", a: "Geralmente estão localizadas em grandes farmácias comerciais da cidade e em alguns postos de saúde da rede pública." },
+            { q: "Lixo eletrônico (celular velho, cabo) vai no lixo comum?", a: "De forma alguma. Eles contêm circuitos com chumbo e cádmio. Devem ser entregues em postos de coleta ou feiras de descarte de eletrônicos." },
+            { q: "Como embalar lâmpadas quebradas?", a: "Insira os pedaços dentro de uma garrafa PET cortada ou caixa de papelão resistente e escreva 'CUIDADO: VIDRO QUEBRADO' para proteger os garis." }
+        ];
+
+        const listaFaq = document.getElementById("listaFaq");
+        const inputBusca = document.getElementById("inputBusca");
+        const msgVazio = document.getElementById("msgVazio");
+
+        function renderizarFAQ() {
+            const termoBusca = inputBusca.value.toLowerCase().trim();
+            listaFaq.innerHTML = "";
+
+            // Filtra o array com base no que foi digitado
+            const itensFiltrados = bancoFAQ.filter(item => {
+                return item.q.toLowerCase().includes(termoBusca) || item.a.toLowerCase().includes(termoBusca);
+            });
+
+            // Monta o HTML dinâmico dos itens filtrados
+            itensFiltrados.forEach(item => {
+                const divItem = document.createElement("div");
+                divItem.className = "faq-item";
+                divItem.innerHTML = `
+                    <p class="faq-pergunta">❓ ${item.q}</p>
+                    <p class="faq-resposta">${item.a}</p>
+                `;
+                listaFaq.appendChild(divItem);
+            });
+
+            // Exibe mensagem de erro caso não encontre nenhum termo correspondente
+            msgVazio.style.display = itensFiltrados.length === 0 ? "block" : "none";
+        }
+
+        // Monitora o teclado do usuário para atualizar o filtro em tempo real
+        inputBusca.addEventListener("input", renderizarFAQ);
+
+        // Inicializa as duas ferramentas na tela ao carregar a página
+        renderizarTriagem();
+        renderizarFAQ();
+    </script>
+</body>
+</html>
